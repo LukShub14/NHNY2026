@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Gift Pop App 🎁</title>
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --card:#111827;
+      --ink:#f9fafb;
+      --muted:#a7b0c0;
+      --line:#23304d;
+      --accent:#22c55e;
+      --accent2:#60a5fa;
+      --danger:#ef4444;
+      --shadow: 0 20px 60px rgba(0,0,0,.55);
+    }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(1100px 600px at 15% -10%, rgba(96,165,250,.25) 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba(34,197,94,.22) 0%, transparent 60%),
+        radial-gradient(700px 400px at 50% 110%, rgba(239,68,68,.18) 0%, transparent 60%),
+        var(--bg);
+      color:var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      padding:24px;
+    }
+
+    .wrap{
+      width:min(520px, 92vw);
+      text-align:center;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(28px, 4.6vw, 40px);
+      letter-spacing:.2px;
+    }
+    p{
+      margin:0 0 18px;
+      color:var(--muted);
+      line-height:1.55;
+      font-size:clamp(14px, 2.6vw, 16px);
+    }
+
+    .stage{
+      margin-top:18px;
+      background:rgba(17,24,39,.45);
+      border:1px solid rgba(35,48,77,.9);
+      border-radius:24px;
+      padding:26px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.35);
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* sparkles */
+    .sparkles{
+      position:absolute; inset:0;
+      pointer-events:none;
+      opacity:.7;
+      filter: blur(.1px);
+    }
+    .sparkles i{
+      position:absolute;
+      width:8px; height:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,.75);
+      box-shadow: 0 0 18px rgba(96,165,250,.55);
+      animation: twinkle 2.2s infinite ease-in-out;
+    }
+    @keyframes twinkle{
+      0%,100%{ transform:scale(.6); opacity:.35; }
+      50%{ transform:scale(1.1); opacity:1; }
+    }
+
+    /* Gift */
+    .giftBtn{
+      width:220px;
+      height:220px;
+      margin:14px auto 6px;
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      position:relative;
+      display:grid;
+      place-items:center;
+      outline:none;
+      transform: translateZ(0);
+    }
+    .giftHint{
+      margin-top:10px;
+      font-size:13px;
+      color:rgba(249,250,251,.85);
+      opacity:.85;
+    }
+
+    .gift{
+      width:160px; height:160px;
+      position:relative;
+      filter: drop-shadow(0 22px 26px rgba(0,0,0,.5));
+      transition: transform .2s ease;
+    }
+    .giftBtn:hover .gift{ transform: translateY(-2px) scale(1.01); }
+    .giftBtn:active .gift{ transform: translateY(1px) scale(.99); }
+
+    .box{
+      position:absolute; left:0; right:0; bottom:0;
+      height:108px;
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border-radius:18px;
+      border: 1px solid rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .lid{
+      position:absolute; left:-2px; right:-2px; top:0;
+      height:62px;
+      background: linear-gradient(180deg, #f97316, #c2410c);
+      border-radius:18px;
+      border: 1px solid rgba(255,255,255,.08);
+      transform-origin: 20% 85%;
+      transform: rotate(0deg) translateY(0);
+      transition: transform .55s cubic-bezier(.2,.9,.2,1);
+    }
+    .ribbonV{
+      position:absolute; top:0; bottom:0; left:50%;
+      width:18px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      opacity:.95;
+    }
+    .ribbonH{
+      position:absolute; left:0; right:0; top:72px;
+      height:18px;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      opacity:.95;
+    }
+    .bow{
+      position:absolute; top:-6px; left:50%;
+      width:64px; height:42px;
+      transform: translateX(-50%);
+    }
+    .bow:before, .bow:after{
+      content:"";
+      position:absolute;
+      width:34px; height:24px;
+      border-radius: 999px 999px 999px 999px;
+      background: linear-gradient(180deg, #93c5fd, #3b82f6);
+      top:10px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+    }
+    .bow:before{ left:0; transform: rotate(-12deg); }
+    .bow:after{ right:0; transform: rotate(12deg); }
+    .knot{
+      position:absolute; left:50%; top:18px;
+      width:14px; height:14px;
+      transform: translateX(-50%);
+      border-radius:6px;
+      background: #1d4ed8;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+    }
+
+    /* Open state */
+    .open .lid{
+      transform: rotate(-28deg) translateY(-12px);
+    }
+
+    /* Overlay popup */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      z-index:50;
+    }
+    .overlay.show{ display:flex; }
+
+    .modal{
+      width:min(520px, 92vw);
+      background: rgba(17,24,39,.92);
+      border: 1px solid rgba(35,48,77,.95);
+      border-radius:26px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      transform: translateY(12px) scale(.98);
+      opacity:0;
+      animation: popIn .35s ease forwards;
+      position:relative;
+    }
+    @keyframes popIn{
+      to{ transform: translateY(0) scale(1); opacity:1; }
+    }
+
+    .modalTop{
+      padding:18px 18px 0;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+    }
+    .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(96,165,250,.35);
+      color:rgba(191,219,254,.95);
+      background: rgba(96,165,250,.12);
+      user-select:none;
+    }
+    .close{
+      border:none;
+      background: rgba(239,68,68,.14);
+      color:#fecaca;
+      border:1px solid rgba(239,68,68,.35);
+      padding:8px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .close:hover{ filter: brightness(1.05); }
+
+    .modalBody{
+      padding:12px 18px 18px;
+      display:grid;
+      gap:14px;
+      text-align:left;
+    }
+
+    .toyRow{
+      display:grid;
+      place-items:center;
+      padding:14px 10px 2px;
+    }
+
+    /* Toy pop animation */
+    .toy{
+      width:210px;
+      height:210px;
+      display:grid;
+      place-items:center;
+      transform: translateY(38px) scale(.78);
+      opacity:0;
+      animation: toyPop .6s cubic-bezier(.15,1.15,.2,1) .05s forwards;
+      filter: drop-shadow(0 18px 22px rgba(0,0,0,.45));
+    }
+    @keyframes toyPop{
+      0%{ transform: translateY(58px) scale(.72); opacity:0; }
+      60%{ transform: translateY(-10px) scale(1.03); opacity:1; }
+      100%{ transform: translateY(0) scale(1); opacity:1; }
+    }
+
+    .msg h2{
+      margin:0;
+      font-size:20px;
+      letter-spacing:.2px;
+    }
+    .msg p{
+      margin:6px 0 0;
+      color:rgba(229,231,235,.9);
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+    .btn{
+      border:none;
+      cursor:pointer;
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:700;
+      letter-spacing:.2px;
+      background: rgba(34,197,94,.16);
+      border:1px solid rgba(34,197,94,.38);
+      color:#bbf7d0;
+    }
+    .btn:hover{ filter: brightness(1.05); }
+    .btn.secondary{
+      background: rgba(96,165,250,.14);
+      border:1px solid rgba(96,165,250,.36);
+      color:#dbeafe;
+    }
+
+    /* small note */
+    .foot{
+      font-size:12px;
+      color:rgba(167,176,192,.95);
+      border-top:1px dashed rgba(35,48,77,.9);
+      padding-top:12px;
+      margin-top:4px;
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .sparkles i, .modal, .toy, .lid{ animation:none !important; transition:none !important; }
+    }
+    /* ===== CAT IMAGE ===== */
+.sparkleWrap{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+}
+
+.toyImg{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  z-index:2;
+
+  /* 3D look */
+  filter:
+    drop-shadow(0 18px 26px rgba(0,0,0,.45))
+    drop-shadow(-6px -8px 18px rgba(255,255,255,.35));
+
+  transform:
+    perspective(800px)
+    rotateX(6deg)
+    rotateY(-6deg);
+
+  transition: transform .35s ease;
+}
+
+.overlay.show .toyImg{
+  transform:
+    perspective(800px)
+    rotateX(0deg)
+    rotateY(0deg)
+    scale(1.04);
+}
+
+/* ===== SPARKLES ===== */
+.spark{
+  position:absolute;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background: radial-gradient(circle,
+    #fff 0%,
+    #fff 40%,
+    rgba(255,255,255,.4) 60%,
+    transparent 70%);
+  box-shadow: 0 0 14px rgba(255,255,255,.9);
+  animation: twinkle 2.4s infinite ease-in-out;
+  opacity:.8;
+}
+
+.s1{ top:10%; left:18%; animation-delay:0s;}
+.s2{ top:6%; right:22%; animation-delay:.4s;}
+.s3{ top:40%; left:4%; animation-delay:.8s;}
+.s4{ top:38%; right:4%; animation-delay:1.2s;}
+.s5{ bottom:14%; left:26%; animation-delay:1.6s;}
+.s6{ bottom:10%; right:28%; animation-delay:2s;}
+
+@keyframes twinkle{
+  0%{
+    transform: scale(.6) translateY(0);
+    opacity:.3;
+  }
+  50%{
+    transform: scale(1.4) translateY(-6px);
+    opacity:1;
+  }
+  100%{
+    transform: scale(.6) translateY(0);
+    opacity:.3;
+  }
+}
+/* ===== FIREWORKS BACKGROUND ===== */
+#fireworks{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;          /* หลังทุกอย่าง */
+  pointer-events:none;
+}
+
+/* ดัน content ทั้งหมดให้อยู่เหนือพลุ */
+body > *{
+  position:relative;
+  z-index:1;
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <main class="wrap">
+    <h1>ลองเปิดดูสิ 🎁</h1>
+    <p>ถึง nutsuki </p>
+
+    <section class="stage">
+      <div class="sparkles" aria-hidden="true" id="sparkles"></div>
+
+      <button class="giftBtn" id="giftBtn" aria-label="Open gift">
+        <div class="gift" id="gift">
+          <div class="lid" id="lid">
+            <div class="bow"></div>
+            <div class="knot"></div>
+          </div>
+          <div class="box">
+            <div class="ribbonV"></div>
+            <div class="ribbonH"></div>
+          </div>
+        </div>
+      </button>
+
+      <div class="giftHint">👆 แตะ/คลิกที่กล่องเพื่อเปิด</div>
+    </section>
+  </main>
+
+  <!-- Popup -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="title">
+    <div class="modal">
+      <div class="modalTop">
+        <div class="badge">SURPRISE ค้าบคนดีย์ 🖤 </div>
+        <button class="close" id="closeBtn">❌</button>
+      </div>
+
+      <div class="modalBody">
+        <div class="toyRow">
+          <!-- Simple “toy” as SVG (แก้เป็นรูปจริงได้ทีหลัง) -->
+        <div class="toy" id="toy" aria-hidden="true">
+  <div class="sparkleWrap">
+    <img src="cat.png" alt="Cat"
+         class="toyImg" draggable="false">
+         
+
+    <!-- sparkles -->
+    <span class="spark s1"></span>
+    <span class="spark s2"></span>
+    <span class="spark s3"></span>
+    <span class="spark s4"></span>
+    <span class="spark s5"></span>
+    <span class="spark s6"></span>
+  </div>
+</div>
+</div>
+
+
+        <div class="msg">
+          <h2 id="title">สุขสันต์ปีใหม่ 🎉</h2>
+          <p id="message">
+            ขอให้ปีนี้เป็นปีที่ ✨
+          </p>
+
+         <div class="actions">
+            <button class="btn" id="replayBtn">เปิดใหม่อีกครั้ง</button>
+            <button class="btn secondary" id="changeMsgBtn">เปลี่ยนข้อความ</button>
+          </div>
+
+          <div class="foot">
+            ยิ้มอยู่ล่ะสิไออ้วม love u na ka nut 😁
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const giftBtn = document.getElementById('giftBtn');
+    const gift = document.getElementById('gift');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const changeMsgBtn = document.getElementById('changeMsgBtn');
+    const title = document.getElementById('title');
+    const message = document.getElementById('message');
+
+    // sparkle generator
+    (function makeSparkles(){
+      const s = document.getElementById('sparkles');
+      const n = 14;
+      for(let i=0;i<n;i++){
+        const dot = document.createElement('i');
+        dot.style.left = Math.random()*100 + '%';
+        dot.style.top  = Math.random()*100 + '%';
+        dot.style.animationDelay = (Math.random()*1.8) + 's';
+        dot.style.transform = `scale(${0.5 + Math.random()*0.9})`;
+        s.appendChild(dot);
+      }
+    })();
+
+    const messages = [
+      { t:"Happy new year 🎉", m:"ขอให้เป็นปีที่ดีนะ เป็นอีกปีแล้วปะที่อยู่ด้วยกัน ขอบคุณที่ผ่านปีนี้มาได้และปีนี้ขอให้เจอแต่อะไรที่ดีๆ งานดีๆ เงินดีๆ รักเองเยอะๆ✨" },
+      { t:"ยิ้มเยอะๆ 😊", m:"ปีนี้เหนื่อยมากแล้ว ต้องหาเวลาไปพักบ้างนะไออ้วมมมมมมม" },
+      { t:"ไปเที่ยวด้วยกัน 🎆🚗", m:"ปีนี้ถ้าอะไรๆดีขึ้นก็หวังว่าเราจะได้มีเวลาไปเที่ยวด้วยกันบ้างนะคะ" },
+      { t:"ของขวัญปีนี้เป็นแมว 🐱", m:"อาจจะไม่ค่อยได้พูดความรู้สึกตัวเองมากเท่าไหร่ แต่เธอสำคัญเสมอนะ ขอบคุณที่เข้ามาอยู่ในชีวิตนะคะ" },
+
+    ];
+
+    function openGift(){
+      gift.classList.add('open');
+      overlay.classList.add('show');
+      // lock scroll
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGift(){
+      overlay.classList.remove('show');
+      gift.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function replay(){
+      // รีเซ็ตแอนิเมชัน modal/toy ด้วยการปิด-เปิดเร็วๆ
+      overlay.classList.remove('show');
+      void overlay.offsetWidth; // reflow
+      overlay.classList.add('show');
+    }
+
+    function randomMessage(){
+      const pick = messages[Math.floor(Math.random()*messages.length)];
+      title.textContent = pick.t;
+      message.textContent = pick.m;
+    }
+
+    giftBtn.addEventListener('click', () => {
+      randomMessage();
+      openGift();
+    });
+
+    closeBtn.addEventListener('click', closeGift);
+
+    overlay.addEventListener('click', (e) => {
+      // คลิกนอกการ์ดเพื่อปิด
+      if(e.target === overlay) closeGift();
+    });
+
+    replayBtn.addEventListener('click', () => {
+      replay();
+    });
+
+    changeMsgBtn.addEventListener('click', () => {
+      randomMessage();
+      replay();
+    });
+
+    // ESC to close
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && overlay.classList.contains('show')) closeGift();
+    });
+  </script>
+  <script>
+/* ===== FIREWORKS ===== */
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+
+function resizeFireworks(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeFireworks);
+resizeFireworks();
+
+let fireworks = [];
+let particles = [];
+
+class Firework{
+  constructor(){
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height;
+    this.tx = this.x + (Math.random()*200 - 100);
+    this.ty = Math.random() * canvas.height * 0.45 + 60;
+  }
+  update(){
+    this.x += (this.tx - this.x) * 0.05;
+    this.y += (this.ty - this.y) * 0.05;
+
+    if(Math.abs(this.ty - this.y) < 12){
+      explode(this.x, this.y);
+      return false;
+    }
+    return true;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.fill();
+  }
+}
+
+class Particle{
+  constructor(x,y){
+    this.x = x;
+    this.y = y;
+    this.vx = (Math.random()-0.5)*5;
+    this.vy = (Math.random()-0.5)*5;
+    this.life = 60;
+    this.color = `hsl(${Math.random()*360},100%,75%)`;
+  }
+  update(){
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += 0.04;
+    this.life--;
+    return this.life > 0;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+  }
+}
+
+function explode(x,y){
+  for(let i=0;i<26;i++){
+    particles.push(new Particle(x,y));
+  }
+}
+
+function fireworksLoop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(Math.random() < 0.035){
+    fireworks.push(new Firework());
+  }
+
+  fireworks = fireworks.filter(f => {
+    f.draw();
+    return f.update();
+  });
+
+  particles = particles.filter(p => {
+    p.draw();
+    return p.update();
+  });
+
+  requestAnimationFrame(fireworksLoop);
+}
+fireworksLoop();
+</script>
+
+</body>
+</html>
